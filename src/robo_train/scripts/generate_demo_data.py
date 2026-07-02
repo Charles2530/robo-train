@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from robo_train.data.adapters.synthetic_adapter import SyntheticAdapter
+from robo_train.data.adapters.synthetic_episode_adapter import SyntheticAdapter
 from robo_train.data.validators.action_semantics_validator import ActionSemanticsValidator
 from robo_train.data.validators.base_validator import ValidatorPipeline
 from robo_train.data.validators.modality_validator import MissingModalityValidator

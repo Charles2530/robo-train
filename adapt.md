@@ -110,22 +110,26 @@ data:
 
 ## 新增训练框架
 
-新增框架时，按 Kai0 的 plugin 结构复制，不要修改 Kai0 逻辑，不要在统一 CLI 中加框架分支。每个框架目录都应该有 README 解释文件职责，Kai0 的示例在 `src/robo_train/frameworks/kai0/README.md`。
+新增框架时，按 Kai0 的 plugin 结构复制，不要修改 Kai0 逻辑，不要在统一 CLI 中加框架分支。每个框架目录都应该有 README 解释文件职责，Kai0 的示例在 `src/frameworks/kai0/README.md`。
 
 ### 需要新增的代码
 
-在 `src/robo_train/frameworks/<name>/` 下新增：
+在 `src/frameworks/<name>/` 下新增：
 
 ```text
-profile_schema.py     # Pydantic schema: profile/data/model/train/launcher/checkpoint/env
-loader.py             # 只负责 list/load YAML profile，并解析 defaults
-converter.py          # 只负责转成 ExperimentConfig 和 dry-run JSON payload
-launcher.py           # 只负责真实后端 command/env/log/checkpoint/dataset/preprocess
-plugin.py             # 只负责实现 FrameworkPlugin 并注册到 FRAMEWORK_REGISTRY
-__init__.py           # 导出公开 API
+<name>_train_profile_schema.py         # Pydantic schema: profile/data/model/train/launcher/checkpoint/env
+<name>_train_profile_loader.py         # 只负责 list/load YAML profile，并解析 defaults
+<name>_profile_to_experiment_config.py # 只负责转成 ExperimentConfig 和 dry-run JSON payload
+<name>_runtime_environment.py          # 只负责后端 env 和 dry-run env summary
+<name>_train_command.py                # 只负责真实后端 train command
+<name>_dataset_preparation.py          # 只负责该后端专属 dataset 预处理；没有则不建
+<name>_source_checkout.py              # 只负责该后端源码/可执行文件定位；没有则不建
+<name>_training_launch.py              # 只负责把上述控制面组装成 launch spec
+<name>_framework_adapter.py            # 只负责实现 FrameworkPlugin 并注册到 FRAMEWORK_REGISTRY
+__init__.py                            # 导出公开 API
 ```
 
-框架 plugin 必须实现 `src/robo_train/frameworks/base.py` 中的协议：
+框架 plugin 必须实现 `src/frameworks/framework_plugin_contract.py` 中的协议：
 
 ```text
 list_profiles()
@@ -140,7 +144,7 @@ build_launch_payload(profile, ...)
 FRAMEWORK_REGISTRY.register(MyFrameworkPlugin())
 ```
 
-并在 `src/robo_train/frameworks/__init__.py` 中导入该框架包，让注册生效。
+并在 `src/frameworks/__init__.py` 中导入该框架包，让注册生效。
 
 ### 需要新增的配置
 
@@ -179,7 +183,13 @@ scripts/frameworks/<name>/train_<task>.sh
 python -m robo_train.cli.train --framework <name> <profile> "$@"
 ```
 
-不要把大量 Python 逻辑写进 shell。复杂逻辑应进入该框架的 `launcher.py` 或配置。
+不要把大量 Python 逻辑写进 shell。复杂逻辑应进入该框架的明确控制面文件或配置。
+能复用的通用控制能力优先放到 `src/frameworks/`，例如：
+
+- `backend_subprocess_runner.py`: 执行后端命令并 tee 到 log。
+- `backend_input_preflight.py`: 检查 dataset/checkpoint 输入路径。
+- `backend_runtime_env_payload.py`: dry-run env 摘要和真实 runtime env 传递。
+- `runtime_path_list.py`: PATH/LD_LIBRARY_PATH/PYTHONPATH 这类列表型环境变量处理。
 
 ### 需要新增的测试
 
@@ -191,7 +201,7 @@ tests/frameworks/<name>/
 
 至少覆盖：
 
-- profile 能被 `loader.py` 找到并加载。
+- profile 能被 `<name>_train_profile_loader.py` 找到并加载。
 - profile 转出的 `ExperimentConfig` 正确。
 - `--dry-run --json` 不需要真实后端即可解析 payload。
 - shell wrapper 调用了 `python -m robo_train.cli.train --framework <name>`。
@@ -210,7 +220,7 @@ tests/shared/
 
 如果新框架需要新的训练家族，而不是复用 VLA / 3D / World Model：
 
-1. 扩展 `src/robo_train/schema/training_profile.py`
+1. 扩展 `src/robo_train/schema/model_family_training_profile.py`
    - `DataProfile`
    - `ModelFamily`
    - `LossProfile`
@@ -219,11 +229,11 @@ tests/shared/
    - `src/robo_train/data/views/<family>_view.py`
    - 在 `src/robo_train/data/views/base.py` 或 `__init__.py` 中接入。
 3. 新增 loss：
-   - `src/robo_train/training/losses.py` 或拆分出的 loss module
-   - 在 `src/robo_train/training/loss_registry.py` 注册。
+   - `src/robo_train/training/model_family_loss_functions.py` 或更具体的 loss module
+   - 在 `src/robo_train/training/loss_function_registry.py` 注册。
 4. 如需要新 policy/algorithm：
    - `src/robo_train/training/models/`
-   - `src/robo_train/training/algorithm_registry.py`
+   - `src/robo_train/training/policy_factory_registry.py`
 5. 增加共享测试：
    - `tests/shared/test_data_views_and_losses.py`
    - `tests/shared/test_training_family_profiles.py`
@@ -233,7 +243,7 @@ tests/shared/
 DreamZero/WAM 目前只保留目录：
 
 ```text
-src/robo_train/frameworks/dreamzero/
+src/frameworks/dreamzero/
 configs/frameworks/dreamzero/
 scripts/frameworks/dreamzero/
 ```

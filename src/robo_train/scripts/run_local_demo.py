@@ -1,10 +1,10 @@
 """Local data-to-training demo for the MVP infra stack."""
 
-from robo_train.data.adapters.synthetic_adapter import SyntheticAdapter
-from robo_train.data.processors.pipeline import ProcessorPipeline
+from robo_train.data.adapters.synthetic_episode_adapter import SyntheticAdapter
+from robo_train.data.processors.episode_processor_pipeline import EpisodeProcessorPipeline
 from robo_train.scripts.generate_demo_data import default_validator_pipeline
 from robo_train.training.models.policy import UnifiedEmbodiedPolicy
-from robo_train.training.trainer import MockTrainer
+from robo_train.training.mock_epoch_trainer import MockTrainer
 
 
 def main() -> None:
@@ -14,7 +14,7 @@ def main() -> None:
     if not validation.passed:
         raise SystemExit(f"validation failed: {validation.errors}")
 
-    processor = ProcessorPipeline.default(history_window=8, action_horizon=8)
+    processor = EpisodeProcessorPipeline.default(history_window=8, action_horizon=8)
     policy = UnifiedEmbodiedPolicy(seed=42, action_horizon=8, latent_dim=32)
     trainer = MockTrainer(policy=policy, processor=processor, episodes=episodes)
     training_summary = trainer.train_one_epoch()

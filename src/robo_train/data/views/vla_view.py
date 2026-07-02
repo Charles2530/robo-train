@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from robo_train.data.processors.batch_builder import EmbodiedBatch
+from robo_train.data.processors.embodied_batch_builder import EmbodiedBatch
 from robo_train.data.views.base import BaseDataView
 
 

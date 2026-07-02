@@ -1,7 +1,7 @@
-from robo_train.data.adapters.synthetic_adapter import SyntheticAdapter
+from robo_train.data.adapters.synthetic_episode_adapter import SyntheticAdapter
 
 
-def test_synthetic_adapter_generates_complete_episode():
+def test_synthetic_episode_adapter_generates_complete_episode():
     episodes = SyntheticAdapter(seed=7, steps=16).to_ir({"episodes": 1})
 
     assert len(episodes) == 1

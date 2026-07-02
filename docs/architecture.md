@@ -31,14 +31,14 @@ DatasetManifest + ExperimentConfig
   -> Universal Embodied IR (schema/)
   -> Validator (data/validators/)
   -> ProcessorPipeline (data/processors/)
-  -> TrainingProfile (schema/training_profile.py)
+  -> TrainingProfile (schema/model_family_training_profile.py)
   -> DataView (data/views/)
       - VLADataView
       - Policy3DDataView
       - WorldModelDataView
   -> MixedEpisodeDataLoader + NormStats (data/)
-  -> AlgorithmRegistry (training/algorithm_registry.py)
-  -> LossRegistry + LossProfile (training/loss_registry.py)
+  -> PolicyFactoryRegistry (training/policy_factory_registry.py)
+  -> LossFunctionRegistry + LossProfile (training/loss_function_registry.py)
   -> UnifiedEmbodiedPolicy (training/models/policy.py)
   -> TrainingArtifact
 ```
@@ -94,10 +94,11 @@ then explicitly declares task path, prompt, action representation, action
 dimension, and script/run metadata. Task profiles do not inherit from each
 other.
 
-`robo_train.frameworks.kai0.converter` converts the resolved YAML into the existing
-`ExperimentConfig` schema, and `robo_train.frameworks.kai0.launcher` resolves the real
-backend command. This keeps Kai0 compatibility inside training infra instead of
-copying the old repository. The profiles point at this repository's `datasets/` and
+`frameworks.kai0.profile_to_experiment_config` converts the resolved YAML into the existing
+`ExperimentConfig` schema, and `frameworks.kai0.training_launch` resolves the real
+backend command. This keeps Kai0 compatibility inside the top-level framework
+plugin layer instead of copying the old repository or mixing backend logic into
+`robo_train.training`. The profiles point at this repository's `datasets/` and
 `checkpoints/kai0/...` paths, while `scripts/frameworks/kai0/train_*.sh` wrappers
 call the local `python -m robo_train.cli.train --framework kai0` entrypoint. A configured,
 read-only Kai0/OpenPI source checkout supplies the heavy `scripts/train.py`

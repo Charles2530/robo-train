@@ -8,7 +8,7 @@ export_robo_train_pythonpath "$PROJECT_ROOT"
 
 EXTRA_ARGS=()
 if [[ $# -gt 0 && "$1" != --* ]]; then
-  EXTRA_ARGS+=(--encode-variant "$1")
+  EXTRA_ARGS+=(--backend-option "encode_variant=$1")
   shift
 fi
 

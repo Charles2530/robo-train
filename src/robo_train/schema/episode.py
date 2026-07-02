@@ -10,7 +10,7 @@ from robo_train.schema.action_semantics import ActionSemantics
 from robo_train.schema.frame_graph import FrameGraph
 from robo_train.schema.robot_card import RobotCard
 from robo_train.schema.scene_card import SceneCard
-from robo_train.schema.stream import StreamData
+from robo_train.schema.sensor_stream import StreamData
 from robo_train.schema.task_card import TaskCard
 
 

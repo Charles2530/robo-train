@@ -1,6 +1,6 @@
 import numpy as np
 
-from robo_train.data.adapters.synthetic_adapter import SyntheticAdapter
+from robo_train.data.adapters.synthetic_episode_adapter import SyntheticAdapter
 from robo_train.data.dataloader import MixedEpisodeDataLoader
 from robo_train.data.storage import NormStats
 

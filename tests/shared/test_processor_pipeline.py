@@ -1,10 +1,10 @@
-from robo_train.data.adapters.synthetic_adapter import SyntheticAdapter
-from robo_train.data.processors.pipeline import ProcessorPipeline
+from robo_train.data.adapters.synthetic_episode_adapter import SyntheticAdapter
+from robo_train.data.processors.episode_processor_pipeline import EpisodeProcessorPipeline
 
 
 def test_processor_pipeline_builds_predictable_batch():
     episodes = SyntheticAdapter(seed=3, steps=24).to_ir({"episodes": 2})
-    pipeline = ProcessorPipeline.default(history_window=8, action_horizon=8)
+    pipeline = EpisodeProcessorPipeline.default(history_window=8, action_horizon=8)
 
     pipeline.fit(episodes)
     batch = pipeline.transform(episodes)

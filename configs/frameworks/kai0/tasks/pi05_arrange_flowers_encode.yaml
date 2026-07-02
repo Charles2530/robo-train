@@ -9,6 +9,7 @@ profile:
   task: arrange_flowers_encode
   run_name: run1-arrange-flowers-encode-50000step-8card-bs256
   description: Kai0 arrange-flowers encode helper profile.
+  default_encode_variant: ffmpeg_gop30
 
 data:
   dataset_path: datasets/RoboChallenge_Table30_v2.1_pyav_g2/arrange_flowers

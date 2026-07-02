@@ -8,7 +8,7 @@ from robo_train.schema.frame_graph import FrameGraph, FrameTransform
 from robo_train.schema.robot_card import default_franka_card
 from robo_train.schema.scene_card import ObjectCard, SceneCard, WorkspaceBounds
 from robo_train.schema.sensor_card import CameraIntrinsics, SensorCard
-from robo_train.schema.stream import StreamData, StreamType
+from robo_train.schema.sensor_stream import StreamData, StreamType
 from robo_train.schema.task_card import TaskCard
 
 

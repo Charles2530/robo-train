@@ -13,9 +13,9 @@ from robo_train.schema.frame_graph import FrameGraph, FrameTransform
 from robo_train.schema.robot_card import RobotCard
 from robo_train.schema.scene_card import ObjectCard, SceneCard, WorkspaceBounds
 from robo_train.schema.sensor_card import CameraIntrinsics, SensorCard, SensorType
-from robo_train.schema.stream import StreamData, StreamSpec, StreamType
+from robo_train.schema.sensor_stream import StreamData, StreamSpec, StreamType
 from robo_train.schema.task_card import TaskCard
-from robo_train.schema.training_profile import (
+from robo_train.schema.model_family_training_profile import (
     DataProfile,
     EmbodimentProfile,
     LossProfile,

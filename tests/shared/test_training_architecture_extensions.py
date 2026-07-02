@@ -3,8 +3,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from robo_train.data.adapters.synthetic_adapter import SyntheticAdapter
-from robo_train.data.processors.pipeline import ProcessorPipeline
+from robo_train.data.adapters.synthetic_episode_adapter import SyntheticAdapter
+from robo_train.data.processors.episode_processor_pipeline import EpisodeProcessorPipeline
 from robo_train.training.models.policy import UnifiedEmbodiedPolicy
 from robo_train.schema.dataset_manifest import DatasetManifest
 from robo_train.schema.experiment_config import (
@@ -13,9 +13,9 @@ from robo_train.schema.experiment_config import (
     PolicyConfig,
     TrainerConfig,
 )
-from robo_train.training.algorithm_registry import AlgorithmRegistry, build_policy_from_config
-from robo_train.training.trainer import MockTrainer
-from robo_train.training.artifacts import CheckpointMetadata, TrainingArtifact
+from robo_train.training.policy_factory_registry import PolicyFactoryRegistry, build_policy_from_config
+from robo_train.training.mock_epoch_trainer import MockTrainer
+from robo_train.training.training_checkpoint_artifacts import CheckpointMetadata, TrainingArtifact
 
 
 def test_dataset_manifest_serializes_dataset_lineage(tmp_path: Path):
@@ -79,7 +79,7 @@ def test_experiment_config_builds_policy_and_trainer_summary():
     )
     policy = build_policy_from_config(experiment.policy, seed=experiment.seed)
     episodes = SyntheticAdapter(seed=experiment.seed).to_ir({"episodes": 2, "steps": 12})
-    processor = ProcessorPipeline.default(history_window=4, action_horizon=4)
+    processor = EpisodeProcessorPipeline.default(history_window=4, action_horizon=4)
 
     summary = MockTrainer(
         policy=policy,
@@ -95,8 +95,8 @@ def test_experiment_config_builds_policy_and_trainer_summary():
     assert summary["loss"] >= 0.0
 
 
-def test_algorithm_registry_registers_named_policy_factories():
-    registry = AlgorithmRegistry()
+def test_policy_factory_registry_registers_named_policy_factories():
+    registry = PolicyFactoryRegistry()
     registry.register_policy(
         "tiny_policy",
         lambda config, seed: UnifiedEmbodiedPolicy(

@@ -1,12 +1,12 @@
 """Training infrastructure for the data-first MVP."""
 
-from robo_train.training.algorithm_registry import AlgorithmRegistry, build_policy_from_config
-from robo_train.training.artifacts import CheckpointMetadata, TrainingArtifact
-from robo_train.training.loss_registry import compute_loss_profile
-from robo_train.training.trainer import MockTrainer
+from robo_train.training.policy_factory_registry import PolicyFactoryRegistry, build_policy_from_config
+from robo_train.training.training_checkpoint_artifacts import CheckpointMetadata, TrainingArtifact
+from robo_train.training.loss_function_registry import compute_loss_profile
+from robo_train.training.mock_epoch_trainer import MockTrainer
 
 __all__ = [
-    "AlgorithmRegistry",
+    "PolicyFactoryRegistry",
     "CheckpointMetadata",
     "MockTrainer",
     "TrainingArtifact",

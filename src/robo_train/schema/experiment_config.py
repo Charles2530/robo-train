@@ -7,7 +7,7 @@ from typing import Any
 from pydantic import BaseModel, Field, model_validator
 
 from robo_train.schema.dataset_manifest import DatasetManifest
-from robo_train.schema.training_profile import TrainingProfile
+from robo_train.schema.model_family_training_profile import TrainingProfile
 
 
 class DatasetConfig(BaseModel):

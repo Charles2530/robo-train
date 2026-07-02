@@ -1,16 +1,16 @@
 import numpy as np
 
-from robo_train.data.adapters.synthetic_adapter import SyntheticAdapter
-from robo_train.data.processors.pipeline import ProcessorPipeline
+from robo_train.data.adapters.synthetic_episode_adapter import SyntheticAdapter
+from robo_train.data.processors.episode_processor_pipeline import EpisodeProcessorPipeline
 from robo_train.data.views import VLADataView, Policy3DDataView, WorldModelDataView, build_data_view
-from robo_train.schema.training_profile import TrainingProfile
-from robo_train.training.loss_registry import compute_loss_profile
+from robo_train.schema.model_family_training_profile import TrainingProfile
+from robo_train.training.loss_function_registry import compute_loss_profile
 from robo_train.training.models.policy import UnifiedEmbodiedPolicy
 
 
 def _demo_batch():
     episodes = SyntheticAdapter(seed=3).to_ir({"episodes": 2, "steps": 12})
-    processor = ProcessorPipeline.default(history_window=4, action_horizon=4)
+    processor = EpisodeProcessorPipeline.default(history_window=4, action_horizon=4)
     processor.fit(episodes)
     return processor.transform(episodes)
 
@@ -39,7 +39,7 @@ def test_build_data_view_from_training_profile_and_name():
     assert isinstance(build_data_view(TrainingProfile.default_world_model()), WorldModelDataView)
 
 
-def test_loss_registry_computes_family_specific_losses():
+def test_loss_function_registry_computes_family_specific_losses():
     prediction = {
         "pred_actions": np.zeros((2, 4, 7), dtype=np.float32),
         "future_latent": np.ones((2, 4, 8), dtype=np.float32),

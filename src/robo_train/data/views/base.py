@@ -3,8 +3,8 @@
 from abc import ABC, abstractmethod
 from typing import Any
 
-from robo_train.data.processors.batch_builder import EmbodiedBatch
-from robo_train.schema.training_profile import DataProfile, TrainingProfile
+from robo_train.data.processors.embodied_batch_builder import EmbodiedBatch
+from robo_train.schema.model_family_training_profile import DataProfile, TrainingProfile
 
 
 class BaseDataView(ABC):

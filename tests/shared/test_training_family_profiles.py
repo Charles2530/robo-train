@@ -1,6 +1,6 @@
 import pytest
 
-from robo_train.schema.training_profile import (
+from robo_train.schema.model_family_training_profile import (
     DataProfile,
     EmbodimentProfile,
     LossProfile,
