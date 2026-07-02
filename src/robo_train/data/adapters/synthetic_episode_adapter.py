@@ -6,7 +6,7 @@ from typing import Any
 import numpy as np
 
 from robo_train.data.adapters.base_adapter import BaseAdapter
-from robo_train.data.adapters.registry import AdapterRegistry
+from robo_train.data.adapters.registry import ADAPTER_REGISTRY
 from robo_train.schema.action_semantics import ActionSemantics
 from robo_train.schema.episode import Episode
 from robo_train.schema.frame_graph import FrameGraph, FrameTransform
@@ -227,4 +227,4 @@ class SyntheticAdapter(BaseAdapter):
         )
 
 
-AdapterRegistry.register("synthetic", SyntheticAdapter)
+ADAPTER_REGISTRY.register("synthetic", SyntheticAdapter)

@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from frameworks import FRAMEWORK_REGISTRY
-from robo_train.cli.train_backend_runner import run_train_backend_payload
+from frameworks.backend_input_preflight import require_backend_payload_inputs
+from frameworks.backend_subprocess_runner import run_backend_subprocess_payload
 from robo_train.cli.train_cli_args import parse_train_cli_args
-from robo_train.cli.train_input_checks import require_train_payload_inputs
 from robo_train.cli.train_payload_output import print_train_payload
 from robo_train.cli.train_profile_overrides import apply_train_cli_overrides
 
@@ -29,8 +29,8 @@ def main(argv: list[str] | None = None) -> None:
         print_train_payload(payload, as_json=args.as_json)
         return
     if args.check_inputs:
-        require_train_payload_inputs(payload)
-    raise SystemExit(run_train_backend_payload(payload["backend"]))
+        require_backend_payload_inputs(payload)
+    raise SystemExit(run_backend_subprocess_payload(payload["backend"]))
 
 
 if __name__ == "__main__":

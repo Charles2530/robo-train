@@ -21,6 +21,3 @@ class BaseAdapter(ABC):
     @abstractmethod
     def from_ir(self, episodes: list[Episode], output_path: Path) -> None:
         """Export IR episodes into the adapter's external format."""
-
-
-DataAdapter = BaseAdapter

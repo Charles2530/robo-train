@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from robo_train.data.adapters.base_adapter import BaseAdapter
-from robo_train.data.adapters.registry import AdapterRegistry
+from robo_train.data.adapters.registry import ADAPTER_REGISTRY
 from robo_train.schema.episode import Episode
 
 
@@ -23,4 +23,4 @@ class LeRobotAdapter(BaseAdapter):
         raise NotImplementedError("LeRobotAdapter should export IR into a LeRobot-compatible layout.")
 
 
-AdapterRegistry.register("lerobot", LeRobotAdapter)
+ADAPTER_REGISTRY.register("lerobot", LeRobotAdapter)

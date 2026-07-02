@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from robo_train.data.adapters.base_adapter import BaseAdapter
-from robo_train.data.adapters.registry import AdapterRegistry
+from robo_train.data.adapters.registry import ADAPTER_REGISTRY
 from robo_train.schema.episode import Episode
 
 
@@ -18,4 +18,4 @@ class HDF5Adapter(BaseAdapter):
         raise NotImplementedError("HDF5Adapter should write Episode streams and metadata to HDF5 groups.")
 
 
-AdapterRegistry.register("hdf5", HDF5Adapter)
+ADAPTER_REGISTRY.register("hdf5", HDF5Adapter)

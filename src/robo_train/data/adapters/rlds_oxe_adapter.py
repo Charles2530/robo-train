@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from robo_train.data.adapters.base_adapter import BaseAdapter
-from robo_train.data.adapters.registry import AdapterRegistry
+from robo_train.data.adapters.registry import ADAPTER_REGISTRY
 from robo_train.schema.episode import Episode
 
 
@@ -18,4 +18,4 @@ class RLDSOXEAdapter(BaseAdapter):
         raise NotImplementedError("RLDSOXEAdapter should write IR into RLDS/OXE-style examples.")
 
 
-AdapterRegistry.register("rlds_oxe", RLDSOXEAdapter)
+ADAPTER_REGISTRY.register("rlds_oxe", RLDSOXEAdapter)

@@ -9,24 +9,27 @@ AdapterT = TypeVar("AdapterT", bound=BaseAdapter)
 
 
 class AdapterRegistry:
-    """Small name-to-adapter registry for dataset plugins."""
+    """Name-to-adapter registry for dataset plugins."""
 
-    _registry: dict[str, type[BaseAdapter]] = {}
+    def __init__(self) -> None:
+        self._registry: dict[str, type[BaseAdapter]] = {}
 
-    @classmethod
-    def register(cls, name: str, adapter_cls: type[AdapterT]) -> None:
-        """Register an adapter class."""
-        cls._registry[name] = adapter_cls
+    def register(self, name: str, adapter_cls: type[AdapterT]) -> None:
+        """Register an adapter class by name."""
+        if name in self._registry:
+            raise ValueError(f"adapter already registered: {name!r}")
+        self._registry[name] = adapter_cls
 
-    @classmethod
-    def create(cls, name: str, **kwargs: Any) -> BaseAdapter:
-        """Create a registered adapter by name."""
-        if name not in cls._registry:
-            available = ", ".join(sorted(cls._registry)) or "<none>"
-            raise KeyError(f"unknown adapter {name!r}; available: {available}")
-        return cls._registry[name](**kwargs)
+    def create(self, name: str, **kwargs: Any) -> BaseAdapter:
+        """Instantiate a registered adapter by name."""
+        if name not in self._registry:
+            known = ", ".join(sorted(self._registry)) or "<none>"
+            raise KeyError(f"unknown adapter {name!r}; known: {known}")
+        return self._registry[name](**kwargs)
 
-    @classmethod
-    def names(cls) -> list[str]:
+    def names(self) -> list[str]:
         """Return registered adapter names."""
-        return sorted(cls._registry)
+        return sorted(self._registry)
+
+
+ADAPTER_REGISTRY = AdapterRegistry()
