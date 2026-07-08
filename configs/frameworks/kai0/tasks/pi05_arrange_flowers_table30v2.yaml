@@ -1,5 +1,5 @@
 defaults:
-  - ../../../base/model/pi05.yaml
+  - ../../../model/pi05.yaml
   - ../../../datasets/robochallenge_table30v2/arx5_single_arm.yaml
   - ../base/kai0_jax.yaml
 

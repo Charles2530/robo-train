@@ -28,6 +28,7 @@ class SyntheticAdapter(BaseAdapter):
         state_dim: int = 14,
         tactile_dim: int = 8,
         fps: float = 20.0,
+        action_horizon: int = 8,
     ) -> None:
         self.seed = seed
         self.steps = steps
@@ -36,6 +37,7 @@ class SyntheticAdapter(BaseAdapter):
         self.state_dim = state_dim
         self.tactile_dim = tactile_dim
         self.fps = fps
+        self.action_horizon = action_horizon
 
     def to_ir(self, source: Any) -> list[Episode]:
         """Generate synthetic episodes.
@@ -57,7 +59,7 @@ class SyntheticAdapter(BaseAdapter):
             episode.to_json(output_path / f"{episode.episode_id}.json")
 
     def _make_episode(self, index: int, rng: np.random.Generator) -> Episode:
-        semantics = ActionSemantics.default_eef_delta(fps=self.fps, horizon=8)
+        semantics = ActionSemantics.default_eef_delta(fps=self.fps, horizon=self.action_horizon)
         instruction = "pick up the red block and place it into the bowl"
         timestamps = (np.arange(self.steps, dtype=np.float64) / self.fps).round(6).tolist()
 

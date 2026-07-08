@@ -41,3 +41,15 @@ class FrameworkPlugin(Protocol):
         **kwargs: Any,
     ) -> dict[str, Any]:
         """Build a JSON-serializable launch payload."""
+
+    def run_training(
+        self,
+        profile: Any,
+        *,
+        exp_name: str | None = None,
+        batch_size: int | None = None,
+        num_train_steps: int | None = None,
+        num_workers: int | None = None,
+        **kwargs: Any,
+    ) -> int:
+        """Run framework training in the current Python process."""

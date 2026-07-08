@@ -1,7 +1,7 @@
 """Kai0 framework plugin package."""
 
+from frameworks.kai0.in_process_training import build_in_process_training_plan, run_in_process_training
 from frameworks.kai0.profile_to_experiment_config import build_experiment_config, build_launch_payload
-from frameworks.kai0.training_launch import Kai0TrainingLaunchSpec, build_kai0_training_launch_spec, run_kai0_training_launch
 from frameworks.kai0.train_profile_loader import list_train_profiles, load_train_profile
 from frameworks.kai0.framework_adapter import KAI0_PLUGIN, Kai0FrameworkPlugin
 from frameworks.kai0.train_profile_schema import (
@@ -18,7 +18,6 @@ from frameworks.kai0.train_profile_schema import (
 
 __all__ = [
     "DEFAULT_KAI0_CONFIG_DIR",
-    "Kai0TrainingLaunchSpec",
     "KAI0_PLUGIN",
     "Kai0ActionConfig",
     "Kai0CheckpointConfig",
@@ -30,9 +29,9 @@ __all__ = [
     "Kai0TrainParams",
     "Kai0TrainProfile",
     "build_experiment_config",
-    "build_kai0_training_launch_spec",
+    "build_in_process_training_plan",
     "build_launch_payload",
     "list_train_profiles",
     "load_train_profile",
-    "run_kai0_training_launch",
+    "run_in_process_training",
 ]

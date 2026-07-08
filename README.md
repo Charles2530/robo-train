@@ -2,7 +2,7 @@
 
 **具身智能统一训练框架**（Universal Embodied Foundation Stack, UEFS）
 
-Robo-Train 是一个面向具身智能研究的统一训练基础设施。它将多源机器人数据、机器人构型、动作语义、坐标系与场景信息先归一化为通用中间表示（Universal Embodied IR），再按 VLA、3D Policy、World Model 等模型家族切分训练视图，最后通过可插拔的训练框架后端（如 Kai0/OpenPI）执行真实训练。
+Robo-Train 是一个面向具身智能研究的统一训练基础设施。它将多源机器人数据、机器人构型、动作语义、坐标系与场景信息先归一化为通用中间表示（Universal Embodied IR），再按 VLA、3D Policy、World Model 等模型家族切分训练视图，最后通过可插拔的训练框架插件（如 Kai0）执行训练。
 
 核心目标：**数据协议统一、训练配置分层、框架后端可插拔**——新增数据集或训练后端时，不需要在统一 CLI 里堆叠 if/else 分支。
 
@@ -27,7 +27,7 @@ DatasetManifest + ExperimentConfig
   → DataView         # VLADataView / Policy3DDataView / WorldModelDataView
   → MixedEpisodeDataLoader + NormStats
   → AlgorithmRegistry + LossRegistry
-  → UnifiedEmbodiedPolicy
+  → TorchBehaviorCloningTrainer
   → TrainingArtifact # checkpoint、norm stats、processor stats
 ```
 
@@ -35,9 +35,9 @@ DatasetManifest + ExperimentConfig
 
 ```text
 configs/（分层 YAML）
-  → FrameworkPlugin（profile loader / config conversion / env / command / launch spec）
+  → FrameworkPlugin（profile loader / config conversion / in-process runner）
   → 统一 CLI: python -m robo_train.cli.train --framework <name> <profile>
-  → 真实后端（如 Kai0 scripts/train.py）
+  → 进程内训练 runner（EpisodeProcessorPipeline / TorchBehaviorCloningTrainer / TrainingArtifact）
 ```
 
 更详细的架构说明见 [docs/architecture.md](docs/architecture.md) 与 [docs/framework_mapping.md](docs/framework_mapping.md)。
@@ -133,7 +133,7 @@ bash scripts/frameworks/kai0/train_put_the_books_back_table30v2_joint.sh
 bash scripts/frameworks/kai0/train_put_the_books_back_table30v2_joint.sh --dry-run --json
 ```
 
-Kai0 后端需要单独配置只读源码目录，默认路径在 `configs/frameworks/kai0/base/kai0_jax.yaml` 的 `launcher.source_root` 中声明。
+Kai0 当前通过本仓库内的进程内 runner 启动训练，不依赖外部 Kai0 源码目录。
 
 ## 配置分层
 
@@ -186,7 +186,7 @@ action:
 
 | 框架 | 状态 | 后端 | 说明 |
 | --- | --- | --- | --- |
-| **Kai0** | 已接入 | JAX / PyTorch（OpenPI） | 通过 plugin 将分层 YAML 转为 `ExperimentConfig` 并启动 `scripts/train.py` |
+| **Kai0** | 已接入 | JAX / PyTorch profile 兼容 | 通过 plugin 将分层 YAML 转为 `ExperimentConfig` 并在当前进程内运行训练 smoke |
 | **DreamZero** | 预留 | WAM | 目录占位，待后端契约确定后注册 |
 
 Kai0 插件职责划分见 [src/frameworks/kai0/README.md](src/frameworks/kai0/README.md)。
@@ -213,7 +213,7 @@ python -m robo_train.cli.train --framework <name> <profile> [options]
   --dry-run              只解析配置，不启动训练
   --json                 以 JSON 格式输出 dry-run payload
   --check-inputs         要求 dataset / checkpoint 路径存在
-  --backend-option KEY=VALUE  传递框架专属后端选项（例如 source_root=...）
+  --backend-option KEY=VALUE  传递框架专属选项（例如 output_root=...）
   --exp_name             实验名称（覆盖 run_name）
   --batch_size           批大小
   --num_train_steps      训练步数

@@ -38,7 +38,7 @@ data:
 
 ### 情况 A：已有训练后端直接读取
 
-例如 Kai0/OpenPI 已经能读取 LeRobot 风格目录，本仓库只需要新增或复用 dataset/robot config，再新增 framework task profile：
+例如 Kai0 已经有对应任务 profile 时，本仓库只需要新增或复用 dataset/robot config，再新增 framework task profile：
 
 1. 在 `configs/datasets/<dataset>/<robot>.yaml` 中声明数据集类型、机器人构型、通用路径和支持的框架。
 2. 在对应框架任务目录新增 YAML：
@@ -157,7 +157,7 @@ configs/frameworks/<name>/tasks/
 
 配置中应保留可扩展字段：
 
-- `launcher`: 后端类型、source root、python/torchrun 命令。
+- `launcher`: 后端类型或运行家族标识。
 - `data`: dataset path、required subdir、format、image map、state/action dim、robot/task family。
 - `model`: 模型族、policy type、latent/action horizon、其它模型参数。
 - `train`: batch size、num workers、steps、log/save interval、resume/overwrite/wandb。
@@ -186,10 +186,9 @@ python -m robo_train.cli.train --framework <name> <profile> "$@"
 不要把大量 Python 逻辑写进 shell。复杂逻辑应进入该框架的明确控制面文件或配置。
 能复用的通用控制能力优先放到 `src/frameworks/`，例如：
 
-- `backend_subprocess_runner.py`: 执行后端命令并 tee 到 log。
 - `backend_input_preflight.py`: 检查 dataset/checkpoint 输入路径。
-- `backend_runtime_env_payload.py`: dry-run env 摘要和真实 runtime env 传递。
-- `runtime_path_list.py`: PATH/LD_LIBRARY_PATH/PYTHONPATH 这类列表型环境变量处理。
+- `framework_plugin_contract.py`: 定义 profile 加载、ExperimentConfig 转换、dry-run payload 和进程内训练执行契约。
+- `framework_plugin_registry.py`: 注册和查找框架插件。
 
 ### 需要新增的测试
 
@@ -203,10 +202,10 @@ tests/frameworks/<name>/
 
 - profile 能被 `<name>_train_profile_loader.py` 找到并加载。
 - profile 转出的 `ExperimentConfig` 正确。
-- `--dry-run --json` 不需要真实后端即可解析 payload。
+- `--dry-run --json` 不需要真实后端即可解析 payload，且 payload 能说明本地训练计划。
 - shell wrapper 调用了 `python -m robo_train.cli.train --framework <name>`。
-- 后端 command/env/log/checkpoint/dataset 路径符合预期。
-- secret 环境变量不会出现在 dry-run JSON 中；真实运行 payload 可以通过 runtime env 传给子进程。
+- 非 dry-run 能在不依赖外部 checkout 的情况下完成 smoke training。
+- log/checkpoint artifact/dataset 路径符合预期。
 
 共享协议测试放在：
 

@@ -1,5 +1,5 @@
 defaults:
-  - ../../../base/model/pi05.yaml
+  - ../../../model/pi05.yaml
   - ../../../datasets/xiaoyu_task_a/agilex_dual_arm.yaml
   - ../base/kai0_torch.yaml
 

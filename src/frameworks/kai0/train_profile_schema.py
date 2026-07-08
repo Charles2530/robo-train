@@ -24,22 +24,44 @@ class Kai0ProfileMetadata(BaseModel):
 class Kai0LauncherConfig(BaseModel):
     """Original launcher family captured without depending on Kai0 code."""
 
+    model_config = ConfigDict(extra="ignore")
+
     type: str = "jax"
-    command: str = "scripts/train.py"
     nproc_per_node: int | None = None
-    source_root: str | None = None
-    python_bin: str | None = None
-    torchrun_bin: str | None = None
-    fallback_python_bins: list[str] = Field(default_factory=list)
 
 
 class Kai0ModelConfig(BaseModel):
     """Model-family knobs shared by Kai0-derived profiles."""
 
     family: str = "pi05"
-    policy_type: str = "unified_mock"
-    latent_dim: int = Field(default=32, gt=0)
-    action_horizon: int = Field(default=8, gt=0)
+    policy_type: str = "torch_pi05_flow"
+    latent_dim: int = Field(default=144, gt=0)
+    prefix_hidden_dim: int = Field(default=2048, gt=0)
+    action_horizon: int = Field(default=50, gt=0)
+    max_action_dim: int = Field(default=32, gt=0)
+    max_state_dim: int = Field(default=32, gt=0)
+    max_token_len: int = Field(default=200, gt=0)
+    prompt_vocab_size: int = Field(default=257_152, gt=0)
+    prompt_restored_vocab_size: int = Field(default=512, gt=0)
+    prompt_fallback_bucket_count: int = Field(default=8192, gt=0)
+    freeze_prompt_embedding: bool = False
+    prompt_tokenizer_backend: str = "byte_state_fallback"
+    prompt_sentencepiece_model_path: str | None = None
+    action_expert_hidden_dim: int = Field(default=1024, gt=0)
+    time_embedding_dim: int = Field(default=1024, gt=0)
+    restore_prefix_llm_parameters: bool = False
+    restore_suffix_llm_parameters: bool = False
+    execute_prefix_llm_tokens: bool = False
+    execute_prefix_llm_context: bool = False
+    execute_suffix_llm_parameters: bool = False
+    cache_prefix_context: bool = False
+    freeze_prefix_encoder: bool = False
+    max_cached_prefix_windows: int = Field(default=50_000, gt=0)
+    prefix_cache_sample_count: int = Field(default=0, ge=0)
+    eval_window_count: int = Field(default=2048, gt=0)
+    image_resolution: tuple[int, int] = Field(default=(224, 224))
+    vision_encoder_backend: str = "orbax_paligemma_vision_bridge"
+    language_encoder_backend: str = "local_gemma_like"
     head: str | None = None
 
 
@@ -82,13 +104,24 @@ class Kai0CheckpointConfig(BaseModel):
 class Kai0TrainParams(BaseModel):
     """Train parameters copied from Kai0 shell defaults."""
 
-    algorithm: str = "kai0_openpi_compat"
+    algorithm: str = "kai0_in_process_compat"
     batch_size: int = Field(default=256, gt=0)
+    learning_rate: float = Field(default=1e-4, gt=0)
+    lr_schedule: str = "constant"
+    lr_warmup_steps: int = Field(default=1000, ge=0)
+    lr_decay_steps: int = Field(default=30_000, gt=0)
+    lr_decay_lr: float = Field(default=2.5e-6, ge=0)
+    adamw_beta1: float = Field(default=0.9, gt=0, lt=1)
+    adamw_beta2: float = Field(default=0.999, gt=0, lt=1)
+    adamw_eps: float = Field(default=1e-8, gt=0)
+    adamw_weight_decay: float = Field(default=0.01, ge=0)
+    clip_gradient_norm: float = Field(default=10.0, gt=0)
     num_workers: int = Field(default=8, ge=0)
     num_train_steps: int = Field(default=50_000, gt=0)
     log_interval: int = Field(default=100, gt=0)
     save_interval: int = Field(default=5_000, gt=0)
     keep_period: int = Field(default=5_000, gt=0)
+    save_checkpoints: bool = True
     fsdp_devices: int = Field(default=1, gt=0)
     overwrite: bool = True
     resume: bool = False

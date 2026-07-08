@@ -2,9 +2,11 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import torch
 
 from robo_train.data.adapters.synthetic_episode_adapter import SyntheticAdapter
 from robo_train.data.processors.episode_processor_pipeline import EpisodeProcessorPipeline
+from robo_train.training.models import Pi05FlowMatchingActionPolicy, Pi05PrefixEncoder
 from robo_train.training.models.policy import UnifiedEmbodiedPolicy
 from robo_train.schema.dataset_manifest import DatasetManifest
 from robo_train.schema.experiment_config import (
@@ -115,6 +117,50 @@ def test_policy_factory_registry_registers_named_policy_factories():
     assert policy.action_horizon == 3
     with pytest.raises(KeyError, match="unknown policy type"):
         registry.create_policy(PolicyConfig(policy_type="missing"), seed=0)
+
+
+def test_pi05_flow_policy_exposes_openpi_compatible_components():
+    policy = Pi05FlowMatchingActionPolicy(
+        state_dim=100,
+        camera_count=3,
+        hidden_dim=32,
+        action_horizon=50,
+        action_dim=32,
+        max_token_len=200,
+    )
+    state = torch.zeros((2, 50, 2), dtype=torch.float32)
+    images = torch.zeros((2, 3, 50, 16, 16, 3), dtype=torch.float32)
+    prompt_tokens = torch.ones((2, 200), dtype=torch.int64)
+    prompt_mask = torch.ones((2, 200), dtype=torch.float32)
+    noisy_actions = torch.zeros((2, 50, 32), dtype=torch.float32)
+    timestep = torch.full((2,), 0.5, dtype=torch.float32)
+
+    output = policy(state, images, prompt_tokens, prompt_mask, noisy_actions, timestep)
+
+    assert output.shape == (2, 50, 32)
+    assert hasattr(policy, "prefix_encoder")
+    assert hasattr(policy, "action_expert")
+    assert hasattr(policy.action_expert, "action_in_proj")
+    assert hasattr(policy.action_expert, "time_mlp_in")
+    assert hasattr(policy.action_expert, "time_mlp_out")
+    assert hasattr(policy.action_expert, "action_out_proj")
+    assert policy.prefix_encoder.vision_encoder_backend == "local_siglip_like"
+    assert policy.prefix_encoder.language_encoder_backend == "local_gemma_like"
+    assert policy.prefix_encoder.image_token_grid(16, 16) == (4, 4)
+
+
+def test_pi05_paligemma_prefix_encoder_reports_real_patch_grid():
+    encoder = Pi05PrefixEncoder(
+        state_dim=100,
+        camera_count=3,
+        hidden_dim=32,
+        max_token_len=200,
+        vocab_size=257_152,
+        vision_encoder_backend="orbax_paligemma_vision_bridge",
+    )
+
+    assert encoder.image_token_grid(224, 224) == (16, 16)
+    assert encoder.image_patch_stride == 14
 
 
 def test_training_artifact_records_checkpoint_context(tmp_path: Path):

@@ -1,14 +1,10 @@
 launcher:
   type: jax
-  command: scripts/train.py
-  source_root: /data/buaa/code/djy/kai0
-  python_bin: .venv/bin/python
-  fallback_python_bins:
-    - /opt/conda/bin/python
 
 train:
-  algorithm: kai0_openpi_compat
+  algorithm: kai0_in_process_jax_compat
   batch_size: 256
+  learning_rate: 0.00001
   num_workers: 8
   num_train_steps: 50000
   log_interval: 100
@@ -27,5 +23,4 @@ env:
   FFMPEG_HOME: /usr/local/ffmpeg
   CONDA_LIB_PATH: /opt/conda/lib
   JAX_PLATFORMS: cuda
-  OPENPI_VIDEO_BACKEND: torchcodec
   XLA_PYTHON_CLIENT_MEM_FRACTION: "0.9"

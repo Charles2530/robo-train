@@ -18,10 +18,10 @@ def print_train_payload(payload: dict[str, Any], *, as_json: bool) -> None:
     print(f"- experiment: {experiment['experiment_id']}")
     print(f"- dataset: {payload['checks']['dataset_path']}")
     print(f"- checkpoint: {payload['checks']['checkpoint']}")
-    backend = payload.get("backend")
-    if backend:
-        print(f"- backend cwd: {backend['cwd']}")
-        print(f"- backend command: {' '.join(backend['command'])}")
-        print(f"- backend log: {backend['log_path']}")
-        for warning in backend.get("preflight_warnings", []):
+    training = payload.get("training")
+    if training:
+        print(f"- training mode: {training['mode']}")
+        print(f"- training log: {training['log_path']}")
+        print(f"- training artifact: {training['artifact_path']}")
+        for warning in training.get("preflight_warnings", []):
             print(f"- warning: {warning}")

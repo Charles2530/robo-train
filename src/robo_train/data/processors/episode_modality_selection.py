@@ -9,7 +9,7 @@ from robo_train.schema.episode import Episode
 class EpisodeModalitySelector:
     """Select optional modalities while retaining explicit masks."""
 
-    image_streams: tuple[str, ...] = ("front_rgb", "wrist_rgb")
+    image_streams: tuple[str, ...] = ("front_rgb", "wrist_rgb", "right_wrist_rgb")
     use_state: bool = True
     use_tactile: bool = True
 

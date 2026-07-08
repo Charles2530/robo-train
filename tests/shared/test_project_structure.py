@@ -62,10 +62,9 @@ def test_source_files_use_specific_control_surface_names():
     assert not list(Path("src/frameworks/kai0").glob("kai0_*.py")), "kai0 package files should not repeat kai0_ prefix"
 
     required_shared_helpers = [
-        "src/frameworks/backend_subprocess_runner.py",
         "src/frameworks/backend_input_preflight.py",
-        "src/frameworks/backend_runtime_env_payload.py",
-        "src/frameworks/runtime_path_list.py",
+        "src/frameworks/framework_plugin_contract.py",
+        "src/frameworks/framework_plugin_registry.py",
     ]
     for path in required_shared_helpers:
         assert Path(path).is_file(), f"shared backend helper missing: {path}"

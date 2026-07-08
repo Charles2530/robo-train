@@ -1,0 +1,15 @@
+model:
+  family: pi05
+  policy_type: torch_pi05_flow
+  latent_dim: 144
+  prefix_hidden_dim: 2048
+  action_horizon: 50
+  max_action_dim: 32
+  max_state_dim: 32
+  max_token_len: 200
+  action_expert_hidden_dim: 1024
+  time_embedding_dim: 1024
+  image_resolution: [224, 224]
+  vision_encoder_backend: orbax_paligemma_vision_bridge
+  language_encoder_backend: local_gemma_like
+  head: action_expert

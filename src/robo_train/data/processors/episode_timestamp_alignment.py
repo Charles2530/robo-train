@@ -1,7 +1,5 @@
 """Simple time synchronization processor."""
 
-from copy import deepcopy
-
 from robo_train.data.processors.base import EpisodeProcessor
 from robo_train.schema.episode import Episode
 
@@ -14,7 +12,8 @@ class EpisodeTimestampAligner(EpisodeProcessor):
 
     def transform(self, episode: Episode) -> Episode:
         """Return a copy with time-indexed streams truncated to the shortest length."""
-        synced = episode.model_copy(deep=True)
+        synced = episode.model_copy(deep=False)
+        synced.streams = {name: stream.model_copy(deep=False) for name, stream in episode.streams.items()}
         lengths = [
             stream.first_dim()
             for stream in synced.streams.values()
@@ -26,7 +25,7 @@ class EpisodeTimestampAligner(EpisodeProcessor):
         for stream in synced.streams.values():
             if stream.stream_type == "language" or stream.first_dim() is None or stream.first_dim() <= horizon:
                 continue
-            stream.data = deepcopy(stream.data[:horizon]) if stream.data is not None else None
+            stream.data = stream.data[:horizon] if stream.data is not None else None
             stream.shape[0] = horizon
             if stream.timestamps is not None:
                 stream.timestamps = stream.timestamps[:horizon]

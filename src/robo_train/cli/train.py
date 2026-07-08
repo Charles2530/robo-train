@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from frameworks import FRAMEWORK_REGISTRY
 from frameworks.backend_input_preflight import require_backend_payload_inputs
-from frameworks.backend_subprocess_runner import run_backend_subprocess_payload
 from robo_train.cli.train_cli_args import parse_train_cli_args
 from robo_train.cli.train_payload_output import print_train_payload
 from robo_train.cli.train_profile_overrides import apply_train_cli_overrides
@@ -30,7 +29,16 @@ def main(argv: list[str] | None = None) -> None:
         return
     if args.check_inputs:
         require_backend_payload_inputs(payload)
-    raise SystemExit(run_backend_subprocess_payload(payload["backend"]))
+    raise SystemExit(
+        plugin.run_training(
+            profile,
+            exp_name=args.exp_name,
+            batch_size=args.batch_size,
+            num_train_steps=args.num_train_steps,
+            num_workers=args.num_workers,
+            **args.backend_options,
+        )
+    )
 
 
 if __name__ == "__main__":
